@@ -24,6 +24,7 @@ interface TrackUserLoginInput {
   githubEmail?: string | null;
   name?: string | null;
   avatarUrl?: string | null;
+  incrementLoginCount?: boolean;
 }
 
 let docClient: DynamoDBDocumentClient | null = null;
@@ -62,13 +63,17 @@ export async function trackUserLogin(input: TrackUserLoginInput): Promise<void> 
   }
 
   const now = new Date().toISOString();
+  const incrementLoginCount = input.incrementLoginCount !== false;
+  const baseUpdateExpression =
+    "SET githubLogin = :githubLogin, githubEmail = :githubEmail, #name = :name, avatarUrl = :avatarUrl, lastLoginAt = :now, createdAt = if_not_exists(createdAt, :now)";
 
   await getDocClient().send(
     new UpdateCommand({
       TableName: getRegistryTableName(),
       Key: { userId: input.userId },
-      UpdateExpression:
-        "SET githubLogin = :githubLogin, githubEmail = :githubEmail, #name = :name, avatarUrl = :avatarUrl, lastLoginAt = :now, createdAt = if_not_exists(createdAt, :now) ADD loginCount :one",
+      UpdateExpression: incrementLoginCount
+        ? `${baseUpdateExpression} ADD loginCount :one`
+        : `${baseUpdateExpression}, loginCount = if_not_exists(loginCount, :zero)`,
       ExpressionAttributeNames: {
         "#name": "name",
       },
@@ -78,7 +83,7 @@ export async function trackUserLogin(input: TrackUserLoginInput): Promise<void> 
         ":name": input.name ?? null,
         ":avatarUrl": input.avatarUrl ?? null,
         ":now": now,
-        ":one": 1,
+        ...(incrementLoginCount ? { ":one": 1 } : { ":zero": 0 }),
       },
     }),
   );
