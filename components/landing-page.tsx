@@ -315,19 +315,33 @@ export default function LandingPage() {
             </li>
           ) : null}
         </ul>
-        <button
-          type="button"
-          className="nav-btn"
-          onClick={() => {
-            if (authenticated) {
-              void signOut({ callbackUrl: "/" });
-            } else {
-              void signIn("github", { callbackUrl: "/" });
-            }
-          }}
-        >
-          {authenticated ? "SIGN OUT" : "LOGIN WITH GITHUB"}
-        </button>
+        <div className="nav-actions">
+          <a
+            className="nav-github-link"
+            href="https://github.com/gitleadsai/gitleads"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open GitLeads on GitHub"
+            title="GitHub"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.649.5.5 5.649.5 12c0 5.082 3.292 9.395 7.86 10.916.575.106.785-.25.785-.556 0-.274-.011-1.181-.016-2.143-3.197.695-3.872-1.356-3.872-1.356-.523-1.328-1.278-1.681-1.278-1.681-1.045-.715.08-.7.08-.7 1.156.081 1.764 1.187 1.764 1.187 1.027 1.761 2.695 1.252 3.352.957.104-.744.402-1.252.732-1.54-2.552-.29-5.237-1.276-5.237-5.68 0-1.255.448-2.282 1.182-3.087-.119-.289-.512-1.456.112-3.036 0 0 .964-.308 3.16 1.179A10.932 10.932 0 0 1 12 6.037c.972.004 1.951.132 2.865.388 2.194-1.487 3.156-1.18 3.156-1.18.626 1.582.233 2.749.115 3.037.736.806 1.18 1.832 1.18 3.087 0 4.414-2.69 5.386-5.248 5.672.413.355.78 1.053.78 2.124 0 1.534-.014 2.771-.014 3.149 0 .309.207.668.79.555C20.21 21.393 23.5 17.08 23.5 12c0-6.351-5.149-11.5-11.5-11.5Z" />
+            </svg>
+          </a>
+          <button
+            type="button"
+            className="nav-btn"
+            onClick={() => {
+              if (authenticated) {
+                void signOut({ callbackUrl: "/" });
+              } else {
+                void signIn("github", { callbackUrl: "/" });
+              }
+            }}
+          >
+            {authenticated ? "SIGN OUT" : "LOGIN WITH GITHUB"}
+          </button>
+        </div>
       </nav>
 
       <section className="hero" id="campaign">
