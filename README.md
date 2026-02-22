@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# gitleads.ai
 
-## Getting Started
+Clawspace-style landing page + GitHub lead generation.
 
-First, run the development server:
+Core flow:
+- User submits campaign prompt on the homepage.
+- If not authenticated, user signs in with GitHub OAuth.
+- Backend runs GitHub repo search through `mcp-use` + GitHub MCP server.
+- If configured, Gemini first maps prompt -> likely repos/keywords to improve relevance.
+- Contributors are fetched and enriched with Apollo (if configured).
+- Leads populate in the UI.
+- User can connect Gmail and launch outreach.
+- Admin-only `/users` dashboard lists signed-in users (restricted to `chasebrignac`).
 
+## Stack
+
+- Next.js App Router
+- NextAuth (GitHub login)
+- `mcp-use` + `@modelcontextprotocol/server-github`
+- Optional Gemini prompt analysis (`GEMINI_API_KEY`)
+- Optional Apollo enrichment (`APOLLO_API_KEY`)
+- Optional DynamoDB user registry for `/users` admin page (`USER_REGISTRY_TABLE` + AWS creds)
+- Gmail OAuth + Gmail API send (optional MCP send if `GMAIL_MCP_SERVER_URL` is set)
+
+## Local Setup
+
+1. Install deps
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Configure environment
+```bash
+cp .env.example .env.local
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run dev server
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Vercel Deployment
 
-## Learn More
+1. Link/create project
+```bash
+vercel link
+```
 
-To learn more about Next.js, take a look at the following resources:
+2. Set env vars manually (`vercel env add ...`) or sync from AWS Secrets Manager:
+```bash
+./scripts/sync-secrets-to-vercel.sh <secret-id> production
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Deploy
+```bash
+vercel --prod
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Attach domain
+```bash
+vercel domains add gitleads.ai
+vercel domains add www.gitleads.ai
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Then keep Namecheap DNS pointed at Vercel as configured.
